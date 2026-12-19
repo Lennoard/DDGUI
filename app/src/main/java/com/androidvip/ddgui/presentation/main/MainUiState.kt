@@ -22,7 +22,9 @@ data class MainUiState(
     val outputText: String = "",
     val pickerTarget: PickerTarget? = null,
     val executionReview: ExecutionReviewUiModel? = null,
-    val showWarningDialog: Boolean = true
+    val showWarningDialog: Boolean = true,
+    val supportsNativeFilePicker: Boolean = false,
+    val useNativeFilePicker: Boolean = false
 )
 
 @Immutable
@@ -48,6 +50,7 @@ enum class ExecutionUiStatus {
 
 enum class ResultUiMessage {
     RootDenied,
+    ElevationCancelled,
     InvalidRequest,
     UnexpectedFailure
 }
@@ -86,6 +89,7 @@ sealed interface MainUiEvent {
     data object CancelExecutionReview : MainUiEvent
     data object OpenSettings : MainUiEvent
     data class WarningDialogChanged(val enabled: Boolean) : MainUiEvent
+    data class NativeFilePickerChanged(val enabled: Boolean) : MainUiEvent
     data object ResetAfterExecution : MainUiEvent
     data object CheckRootAccess : MainUiEvent
 }

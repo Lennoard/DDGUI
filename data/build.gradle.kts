@@ -1,32 +1,47 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    id("com.android.library")
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
 }
 
-android {
-    namespace = "com.androidvip.ddgui.data"
-    compileSdk = 37
-
-    defaultConfig {
+kotlin {
+    android {
+        namespace = "com.androidvip.ddgui.data"
+        compileSdk = 37
         minSdk = 24
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_11)
+        }
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+    jvm("desktop") {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_11)
+        }
     }
-}
 
-dependencies {
-    implementation(project(":domain"))
-    implementation(libs.coroutines.android)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.preference)
-    implementation(libs.koin.android)
-    implementation(libs.libsu.core)
-    implementation(libs.libsu.io)
-    implementation(libs.koin.core)
+    sourceSets {
+        commonMain.dependencies {
+            implementation(project(":domain"))
+            implementation(libs.coroutines.core)
+            implementation(libs.androidx.datastore.preferences.core)
+            implementation(libs.koin.core)
+        }
 
-    testImplementation(libs.junit)
-    testImplementation(libs.mockk)
-    testImplementation(libs.coroutines.test)
+        androidMain.dependencies {
+            implementation(libs.coroutines.android)
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.datastore.preferences)
+            implementation(libs.koin.android)
+            implementation(libs.libsu.core)
+            implementation(libs.libsu.io)
+        }
+
+        getByName("desktopTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.mockk)
+            implementation(libs.coroutines.test)
+        }
+    }
 }

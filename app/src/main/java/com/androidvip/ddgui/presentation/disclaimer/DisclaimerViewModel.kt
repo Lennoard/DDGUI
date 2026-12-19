@@ -1,14 +1,16 @@
 package com.androidvip.ddgui.presentation.disclaimer
 
-import android.content.SharedPreferences
 import androidx.compose.runtime.Immutable
-import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.androidvip.ddgui.domain.settings.DisclaimerRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 @Immutable
 data class DisclaimerUiState(val accepted: Boolean = false)
@@ -24,7 +26,9 @@ sealed interface DisclaimerUiEvent {
     data object Continue : DisclaimerUiEvent
 }
 
-class DisclaimerViewModel(private val preferences: SharedPreferences) : ViewModel() {
+class DisclaimerViewModel(
+    private val disclaimerRepository: DisclaimerRepository
+) : ViewModel() {
     private val _uiState = MutableStateFlow(DisclaimerUiState())
     val uiState = _uiState.asStateFlow()
 
@@ -42,11 +46,16 @@ class DisclaimerViewModel(private val preferences: SharedPreferences) : ViewMode
 
     private fun continueToApp() {
         if (!_uiState.value.accepted) return
-        preferences.edit { putBoolean(DISCLAIMER_PASSED_KEY, true) }
-        effectChannel.trySend(DisclaimerUiEffect.ContinueToApp)
-    }
-
-    companion object {
-        const val DISCLAIMER_PASSED_KEY = "disclaimer_pass"
+        viewModelScope.launch {
+            try {
+                disclaimerRepository.setDisclaimerAccepted(true)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                // Allow continuing even if persistence temporarily fails;
+                // disclaimer will be presented again on next launch.
+            }
+            effectChannel.send(DisclaimerUiEffect.ContinueToApp)
+        }
     }
 }

@@ -51,6 +51,7 @@ internal fun ResultPanel(
         state.resultMessage?.let { message ->
             val text = when (message) {
                 ResultUiMessage.RootDenied -> stringResource(R.string.root_not_found)
+                ResultUiMessage.ElevationCancelled -> stringResource(R.string.elevation_cancelled)
                 ResultUiMessage.InvalidRequest -> stringResource(R.string.failed)
                 ResultUiMessage.UnexpectedFailure -> stringResource(R.string.unexpected_error)
             }

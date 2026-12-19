@@ -6,16 +6,17 @@ import com.androidvip.ddgui.domain.dd.DdRepository
 import com.androidvip.ddgui.domain.dd.DdRequest
 import com.androidvip.ddgui.domain.dd.RootAccess
 import com.androidvip.ddgui.domain.settings.DestructiveOperationSettingsRepository
-import io.mockk.every
+import com.androidvip.ddgui.domain.settings.FilePickerSettingsRepository
+import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
-import io.mockk.Runs
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -24,6 +25,15 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModelTest {
+    private fun defaultFilePickerSettings(
+        supportsNative: Boolean = false,
+        nativeEnabled: Boolean = false
+    ): FilePickerSettingsRepository = mockk {
+        every { supportsNativePicker } returns supportsNative
+        coEvery { isNativePickerEnabled() } returns nativeEnabled
+        coEvery { setNativePickerEnabled(any()) } just Runs
+    }
+
     @Test
     fun `given empty input when executing then emits validation without calling repository`() = runTest {
         // Given
@@ -32,8 +42,8 @@ class MainViewModelTest {
             val repository = mockk<DdRepository>()
             coEvery { repository.checkRootAccess() } returns RootAccess.Granted
             val settings = mockk<DestructiveOperationSettingsRepository>()
-            every { settings.isWarningDialogEnabled() } returns true
-            val viewModel = MainViewModel(repository, settings)
+            coEvery { settings.isWarningDialogEnabled() } returns true
+            val viewModel = MainViewModel(repository, settings, defaultFilePickerSettings())
 
             // When
             viewModel.uiState.first { it.rootStatus == RootUiStatus.Ready }
@@ -60,12 +70,12 @@ class MainViewModelTest {
             val repository = mockk<DdRepository>()
             val settings = mockk<DestructiveOperationSettingsRepository>()
             coEvery { repository.checkRootAccess() } returns RootAccess.Granted
-            every { settings.isWarningDialogEnabled() } returns true
+            coEvery { settings.isWarningDialogEnabled() } returns true
             coEvery { repository.execute(any(), any()) } coAnswers {
                 secondArg<(String) -> Unit>().invoke("copy complete")
                 DdExecutionResult.Completed(0, listOf("copy complete"), emptyList())
             }
-            val viewModel = MainViewModel(repository, settings)
+            val viewModel = MainViewModel(repository, settings, defaultFilePickerSettings())
 
             // When
             viewModel.uiState.first { it.rootStatus == RootUiStatus.Ready }
@@ -110,8 +120,8 @@ class MainViewModelTest {
             coEvery {
                 repository.execute(any(), any())
             } returns DdExecutionResult.Completed(0, emptyList(), emptyList())
-            every { settings.isWarningDialogEnabled() } returns false
-            val viewModel = MainViewModel(repository, settings)
+            coEvery { settings.isWarningDialogEnabled() } returns false
+            val viewModel = MainViewModel(repository, settings, defaultFilePickerSettings())
 
             // When
             viewModel.uiState.first { it.rootStatus == RootUiStatus.Ready }
@@ -141,8 +151,8 @@ class MainViewModelTest {
             val repository = mockk<DdRepository>()
             val settings = mockk<DestructiveOperationSettingsRepository>()
             coEvery { repository.checkRootAccess() } returns RootAccess.Granted
-            every { settings.isWarningDialogEnabled() } returns true
-            val viewModel = MainViewModel(repository, settings)
+            coEvery { settings.isWarningDialogEnabled() } returns true
+            val viewModel = MainViewModel(repository, settings, defaultFilePickerSettings())
 
             // When
             viewModel.uiState.first { it.rootStatus == RootUiStatus.Ready }
@@ -168,16 +178,41 @@ class MainViewModelTest {
             val repository = mockk<DdRepository>()
             val settings = mockk<DestructiveOperationSettingsRepository>()
             coEvery { repository.checkRootAccess() } returns RootAccess.Granted
-            every { settings.isWarningDialogEnabled() } returns true
-            every { settings.setWarningDialogEnabled(false) } just Runs
-            val viewModel = MainViewModel(repository, settings)
+            coEvery { settings.isWarningDialogEnabled() } returns true
+            coEvery { settings.setWarningDialogEnabled(false) } just Runs
+            val viewModel = MainViewModel(repository, settings, defaultFilePickerSettings())
 
             // When
             viewModel.onEvent(MainUiEvent.WarningDialogChanged(false))
 
             // Then
             assertEquals(false, viewModel.uiState.value.showWarningDialog)
-            io.mockk.verify { settings.setWarningDialogEnabled(false) }
+            coVerify { settings.setWarningDialogEnabled(false) }
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `given native file picker supported when toggled then persists preference`() = runTest {
+        // Given
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        try {
+            val repository = mockk<DdRepository>()
+            val settings = mockk<DestructiveOperationSettingsRepository>()
+            val pickerSettings = defaultFilePickerSettings(supportsNative = true, nativeEnabled = true)
+            coEvery { repository.checkRootAccess() } returns RootAccess.OnDemand
+            coEvery { settings.isWarningDialogEnabled() } returns true
+            val viewModel = MainViewModel(repository, settings, pickerSettings)
+
+            // When
+            viewModel.uiState.first { it.rootStatus == RootUiStatus.Ready }
+            viewModel.onEvent(MainUiEvent.NativeFilePickerChanged(false))
+
+            // Then
+            assertEquals(true, viewModel.uiState.value.supportsNativeFilePicker)
+            assertEquals(false, viewModel.uiState.value.useNativeFilePicker)
+            coVerify { pickerSettings.setNativePickerEnabled(false) }
         } finally {
             Dispatchers.resetMain()
         }
@@ -191,8 +226,8 @@ class MainViewModelTest {
             val repository = mockk<DdRepository>()
             val settings = mockk<DestructiveOperationSettingsRepository>()
             coEvery { repository.checkRootAccess() } returns RootAccess.Granted
-            every { settings.isWarningDialogEnabled() } returns true
-            val viewModel = MainViewModel(repository, settings)
+            coEvery { settings.isWarningDialogEnabled() } returns true
+            val viewModel = MainViewModel(repository, settings, defaultFilePickerSettings())
 
             // When
             viewModel.onEvent(MainUiEvent.OpenSettings)

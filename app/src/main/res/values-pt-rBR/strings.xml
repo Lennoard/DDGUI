@@ -61,7 +61,13 @@
     <string name="confirm_write">Entendi, continuar com a gravação</string>
     <string name="cancel">Cancelar</string>
     <string name="settings_title">Configurações</string>
+    <string name="back">Voltar</string>
     <string name="show_write_warning">Mostrar um aviso antes de cada gravação</string>
     <string name="warning_dialog_disabled_note">Mesmo desativado, uma revisão e uma confirmação final separada ainda serão exigidas.</string>
     <string name="settings_unavailable">Não foi possível ler ou salvar as configurações. O aviso de gravação continuará ativado.</string>
+    <string name="ok">OK</string>
+    <string name="dialog_alert_title">Atenção</string>
+    <string name="elevation_cancelled">A autorização de administrador foi cancelada.</string>
+    <string name="use_native_file_picker">Usar seletor de arquivos do sistema</string>
+    <string name="use_native_file_picker_note">Usa o diálogo nativo do sistema para arquivos comuns. Desative para usar o navegador interno para dispositivos de bloco como /dev.</string>
 </resources>

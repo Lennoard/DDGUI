@@ -6,6 +6,7 @@ import com.androidvip.ddgui.domain.dd.DdConversion
 import com.androidvip.ddgui.domain.dd.DdRepository
 import com.androidvip.ddgui.domain.dd.DdRequest
 import com.androidvip.ddgui.domain.settings.DestructiveOperationSettingsRepository
+import com.androidvip.ddgui.domain.settings.FilePickerSettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,9 +17,12 @@ import kotlinx.coroutines.launch
 
 class MainViewModel(
     private val ddRepository: DdRepository,
-    private val settingsRepository: DestructiveOperationSettingsRepository
+    private val settingsRepository: DestructiveOperationSettingsRepository,
+    private val filePickerSettingsRepository: FilePickerSettingsRepository
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(MainUiState())
+    private val _uiState = MutableStateFlow(
+        MainUiState(supportsNativeFilePicker = filePickerSettingsRepository.supportsNativePicker)
+    )
     val uiState = _uiState.asStateFlow()
 
     private val effectChannel = Channel<MainUiEffect>(Channel.BUFFERED)
@@ -54,26 +58,57 @@ class MainViewModel(
                 effectChannel.trySend(MainUiEffect.NavigateToSettings)
 
             is MainUiEvent.WarningDialogChanged -> setWarningDialog(event.enabled)
+            is MainUiEvent.NativeFilePickerChanged -> setNativeFilePicker(event.enabled)
             MainUiEvent.ResetAfterExecution -> resetAfterExecution()
             MainUiEvent.CheckRootAccess -> checkRootAccess()
         }
     }
 
     private fun loadSettings() {
-        try {
-            _uiState.update { it.copy(showWarningDialog = settingsRepository.isWarningDialogEnabled()) }
-        } catch (exception: Exception) {
-            _uiState.update { it.copy(showWarningDialog = true) }
-            emit(MainUiMessage.SettingsUnavailable)
+        viewModelScope.launch {
+            try {
+                val showWarningDialog = settingsRepository.isWarningDialogEnabled()
+                val useNativePicker = filePickerSettingsRepository.isNativePickerEnabled()
+                _uiState.update {
+                    it.copy(
+                        showWarningDialog = showWarningDialog,
+                        supportsNativeFilePicker = filePickerSettingsRepository.supportsNativePicker,
+                        useNativeFilePicker = useNativePicker
+                    )
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                _uiState.update { it.copy(showWarningDialog = true) }
+                emit(MainUiMessage.SettingsUnavailable)
+            }
         }
     }
 
     private fun setWarningDialog(enabled: Boolean) {
-        try {
-            settingsRepository.setWarningDialogEnabled(enabled)
-            _uiState.update { it.copy(showWarningDialog = enabled) }
-        } catch (exception: Exception) {
-            emit(MainUiMessage.SettingsUnavailable)
+        viewModelScope.launch {
+            try {
+                settingsRepository.setWarningDialogEnabled(enabled)
+                _uiState.update { it.copy(showWarningDialog = enabled) }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                emit(MainUiMessage.SettingsUnavailable)
+            }
+        }
+    }
+
+    private fun setNativeFilePicker(enabled: Boolean) {
+        if (!filePickerSettingsRepository.supportsNativePicker) return
+        viewModelScope.launch {
+            try {
+                filePickerSettingsRepository.setNativePickerEnabled(enabled)
+                _uiState.update { it.copy(useNativeFilePicker = enabled) }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                emit(MainUiMessage.SettingsUnavailable)
+            }
         }
     }
 

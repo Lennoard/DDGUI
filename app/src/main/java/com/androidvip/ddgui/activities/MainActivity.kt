@@ -1,21 +1,22 @@
 package com.androidvip.ddgui.activities
 
 import android.content.Intent
-import android.content.SharedPreferences
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.core.content.edit
-import com.androidvip.ddgui.presentation.disclaimer.DisclaimerViewModel
+import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
+import com.androidvip.ddgui.domain.settings.DisclaimerRepository
 import com.androidvip.ddgui.presentation.files.FilePickerViewModel
 import com.androidvip.ddgui.presentation.main.MainRoute
 import com.androidvip.ddgui.presentation.main.MainViewModel
 import com.androidvip.ddgui.presentation.theme.DDGuiTheme
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class MainActivity : androidx.activity.ComponentActivity() {
-    private val preferences: SharedPreferences by inject()
+class MainActivity : ComponentActivity() {
+    private val disclaimerRepository: DisclaimerRepository by inject()
     private val mainViewModel: MainViewModel by viewModel()
     private val filePickerViewModel: FilePickerViewModel by viewModel()
 
@@ -32,11 +33,11 @@ class MainActivity : androidx.activity.ComponentActivity() {
                         finish()
                     },
                     onDisclaimer = {
-                        preferences.edit {
-                            putBoolean(DisclaimerViewModel.DISCLAIMER_PASSED_KEY, false)
+                        lifecycleScope.launch {
+                            runCatching { disclaimerRepository.setDisclaimerAccepted(false) }
+                            startActivity(Intent(this@MainActivity, DisclaimerActivity::class.java))
+                            finish()
                         }
-                        startActivity(Intent(this, DisclaimerActivity::class.java))
-                        finish()
                     }
                 )
             }

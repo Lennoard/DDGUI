@@ -174,7 +174,7 @@ internal fun MainRoute(
     if (pendingExitConfirmation && state.executionStatus == ExecutionUiStatus.Running) {
         AlertDialog(
             onDismissRequest = { pendingExitConfirmation = false },
-            title = { Text(stringResource(android.R.string.dialog_alert_title)) },
+            title = { Text(stringResource(R.string.dialog_alert_title)) },
             text = { Text(stringResource(R.string.ppending_operations_warning)) },
             confirmButton = {
                 TextButton(onClick = onExit) {
@@ -192,11 +192,11 @@ internal fun MainRoute(
     if (state.rootStatus == RootUiStatus.Denied) {
         AlertDialog(
             onDismissRequest = {},
-            title = { Text(stringResource(android.R.string.dialog_alert_title)) },
+            title = { Text(stringResource(R.string.dialog_alert_title)) },
             text = { Text(stringResource(R.string.root_not_found)) },
             confirmButton = {
                 TextButton(onClick = onExit) {
-                    Text(stringResource(android.R.string.ok))
+                    Text(stringResource(R.string.ok))
                 }
             }
         )
