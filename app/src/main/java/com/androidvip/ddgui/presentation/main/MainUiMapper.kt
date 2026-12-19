@@ -15,7 +15,8 @@ data class ExecutionResultUiModel(
 )
 
 fun RootAccess.toUiStatus(): RootUiStatus = when (this) {
-    RootAccess.Granted -> RootUiStatus.Ready
+    RootAccess.Granted,
+    RootAccess.OnDemand -> RootUiStatus.Ready
     RootAccess.Denied -> RootUiStatus.Denied
 }
 
@@ -27,6 +28,11 @@ fun DdExecutionResult.toUiModel(): ExecutionResultUiModel = when (this) {
     DdExecutionResult.RootDenied -> ExecutionResultUiModel(
         status = ExecutionUiStatus.Failed,
         message = ResultUiMessage.RootDenied
+    )
+
+    DdExecutionResult.ElevationCancelled -> ExecutionResultUiModel(
+        status = ExecutionUiStatus.Failed,
+        message = ResultUiMessage.ElevationCancelled
     )
 
     is DdExecutionResult.InvalidRequest -> ExecutionResultUiModel(

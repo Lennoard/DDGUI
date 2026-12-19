@@ -2,6 +2,7 @@ package com.androidvip.ddgui.presentation.files
 
 import com.androidvip.ddgui.domain.files.DirectoryListingResult
 import com.androidvip.ddgui.domain.files.FileSizeResult
+import com.androidvip.ddgui.domain.files.PlatformPaths
 import com.androidvip.ddgui.domain.files.RootFileEntry
 import com.androidvip.ddgui.domain.files.RootFileRepository
 import io.mockk.coEvery
@@ -19,6 +20,16 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FilePickerViewModelTest {
+    private val testPaths = object : PlatformPaths {
+        override val rootPath: String = "/"
+        override val homePath: String = "/home/user"
+        override fun parentPath(path: String): String {
+            val normalized = path.trimEnd('/')
+            if (normalized.isEmpty()) return "/"
+            val separator = normalized.lastIndexOf('/')
+            return if (separator <= 0) "/" else normalized.substring(0, separator)
+        }
+    }
     @Test
     fun `given a visible file and nested directory when size loads and breadcrumb navigates then state stays consistent`() = runTest {
         // Given
@@ -50,7 +61,7 @@ class FilePickerViewModelTest {
             coEvery { repository.list("/folder") } returns DirectoryListingResult.Success(emptyList())
             coEvery { repository.list("/other") } returns DirectoryListingResult.Success(emptyList())
             coEvery { repository.fileSize("/image.img") } returns FileSizeResult.Success(2048L)
-            val viewModel = FilePickerViewModel(repository)
+            val viewModel = FilePickerViewModel(repository, testPaths)
 
             // When
             viewModel.onEvent(FilePickerEvent.Open)
@@ -101,7 +112,7 @@ class FilePickerViewModelTest {
                     )
                 )
             )
-            val viewModel = FilePickerViewModel(repository)
+            val viewModel = FilePickerViewModel(repository, testPaths)
 
             // When
             viewModel.onEvent(FilePickerEvent.Open)
@@ -132,7 +143,7 @@ class FilePickerViewModelTest {
             coEvery { repository.list("/") } returns DirectoryListingResult.Success(
                 listOf(specialEntry)
             )
-            val viewModel = FilePickerViewModel(repository)
+            val viewModel = FilePickerViewModel(repository, testPaths)
 
             // When
             viewModel.onEvent(FilePickerEvent.Open)
@@ -177,7 +188,7 @@ class FilePickerViewModelTest {
                     )
                 )
             )
-            val viewModel = FilePickerViewModel(repository)
+            val viewModel = FilePickerViewModel(repository, testPaths)
 
             // When
             viewModel.onEvent(FilePickerEvent.Open)
@@ -214,7 +225,7 @@ class FilePickerViewModelTest {
             val repository = mockk<RootFileRepository>()
             coEvery { repository.list("/") } coAnswers { rootResult.await() }
             coEvery { repository.list("/child") } coAnswers { childResult.await() }
-            val viewModel = FilePickerViewModel(repository)
+            val viewModel = FilePickerViewModel(repository, testPaths)
 
             // When
             viewModel.onEvent(FilePickerEvent.Open)

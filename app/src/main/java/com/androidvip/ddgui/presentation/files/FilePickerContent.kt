@@ -1,6 +1,5 @@
 package com.androidvip.ddgui.presentation.files
 
-import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -56,7 +55,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -548,8 +546,7 @@ private fun FileEntryItem(
         }
     }
     val sizeText = when (size) {
-        is FileSizeUiState.Available ->
-            Formatter.formatShortFileSize(LocalContext.current, size.bytes)
+        is FileSizeUiState.Available -> formatFileSize(size.bytes)
 
         FileSizeUiState.Unavailable -> stringResource(R.string.file_size_unavailable)
         FileSizeUiState.Loading, null -> null

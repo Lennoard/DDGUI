@@ -96,6 +96,42 @@ internal fun SettingsScreen(
                     )
                 }
                 HorizontalDivider()
+                if (state.supportsNativeFilePicker) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                value = state.useNativeFilePicker,
+                                role = Role.Checkbox,
+                                onValueChange = {
+                                    onEvent(MainUiEvent.NativeFilePickerChanged(it))
+                                }
+                            )
+                            .padding(horizontal = 24.dp, vertical = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 16.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.use_native_file_picker),
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                text = stringResource(R.string.use_native_file_picker_note),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Checkbox(
+                            checked = state.useNativeFilePicker,
+                            onCheckedChange = null
+                        )
+                    }
+                    HorizontalDivider()
+                }
             }
         }
     }

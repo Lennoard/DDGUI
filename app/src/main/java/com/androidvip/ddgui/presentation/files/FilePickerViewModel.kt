@@ -1,11 +1,11 @@
 package com.androidvip.ddgui.presentation.files
 
-import android.os.Environment
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.androidvip.ddgui.domain.files.DirectoryListingResult
 import com.androidvip.ddgui.domain.files.FileCreationResult
 import com.androidvip.ddgui.domain.files.FileSizeResult
+import com.androidvip.ddgui.domain.files.PlatformPaths
 import com.androidvip.ddgui.domain.files.RootFileRepository
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
@@ -20,7 +20,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class FilePickerViewModel(private val fileRepository: RootFileRepository) : ViewModel() {
+class FilePickerViewModel(
+    private val fileRepository: RootFileRepository,
+    private val platformPaths: PlatformPaths
+) : ViewModel() {
     private val _uiState = MutableStateFlow(FilePickerUiState())
     val uiState = _uiState.asStateFlow()
 
@@ -38,9 +41,9 @@ class FilePickerViewModel(private val fileRepository: RootFileRepository) : View
             FilePickerEvent.Close -> close()
             FilePickerEvent.Refresh -> refresh()
             FilePickerEvent.NavigateToRoot -> navigate(
-                path = "/",
+                path = platformPaths.rootPath,
                 forwardPath = null,
-                directoryHistory = persistentListOf("/")
+                directoryHistory = persistentListOf(platformPaths.rootPath)
             )
             FilePickerEvent.NavigateToHome -> navigateToHome()
             FilePickerEvent.NavigateUp -> navigateUp()
@@ -64,7 +67,8 @@ class FilePickerViewModel(private val fileRepository: RootFileRepository) : View
     private fun open() {
         isOpen = true
         dismissCreateEntry()
-        navigate(path = "/", forwardPath = null, directoryHistory = persistentListOf("/"))
+        val root = platformPaths.rootPath
+        navigate(path = root, forwardPath = null, directoryHistory = persistentListOf(root))
     }
 
     private fun close() {
@@ -91,13 +95,13 @@ class FilePickerViewModel(private val fileRepository: RootFileRepository) : View
     }
 
     private fun navigateToHome() {
-        val path = Environment.getExternalStorageDirectory().absolutePath
+        val path = platformPaths.homePath
         navigate(path, forwardPath = null, directoryHistory = persistentListOf(path))
     }
 
     private fun navigateUp() {
         val state = _uiState.value
-        val parent = parentPath(state.currentPath)
+        val parent = platformPaths.parentPath(state.currentPath)
         val history = if (state.directoryHistory.lastOrNull() == state.currentPath &&
             state.directoryHistory.size > 1
         ) {
@@ -133,7 +137,7 @@ class FilePickerViewModel(private val fileRepository: RootFileRepository) : View
         when {
             entry.isDirectory -> {
                 val state = _uiState.value
-                val parentPath = parentPath(entry.path)
+                val parentPath = platformPaths.parentPath(entry.path)
                 val parentIndex = state.directoryHistory.indexOf(parentPath)
                 val history = if (parentIndex >= 0) {
                     state.directoryHistory.take(parentIndex + 1).toPersistentList()
@@ -348,14 +352,6 @@ class FilePickerViewModel(private val fileRepository: RootFileRepository) : View
     private fun isCurrent(expectedRequestId: Long, expectedPath: String): Boolean =
         isOpen && expectedRequestId == requestId &&
             expectedPath == _uiState.value.currentPath
-
-    private fun parentPath(path: String): String {
-        val normalized = path.trimEnd('/')
-        if (normalized.isEmpty()) return "/"
-
-        val separator = normalized.lastIndexOf('/')
-        return if (separator <= 0) "/" else normalized.substring(0, separator)
-    }
 
     private fun emit(effect: FilePickerEffect) {
         viewModelScope.launch { effectChannel.send(effect) }

@@ -108,7 +108,7 @@ fun FilePickerScreen(
             },
             dismissButton = {
                 TextButton(onClick = { onEvent(FilePickerEvent.DismissCreateEntry) }) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
