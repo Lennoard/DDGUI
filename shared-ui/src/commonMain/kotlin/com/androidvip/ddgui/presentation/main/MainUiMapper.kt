@@ -3,6 +3,7 @@ package com.androidvip.ddgui.presentation.main
 import androidx.compose.runtime.Immutable
 import com.androidvip.ddgui.domain.dd.DdConversion
 import com.androidvip.ddgui.domain.dd.DdExecutionResult
+import com.androidvip.ddgui.domain.dd.DdValidationError
 import com.androidvip.ddgui.domain.dd.RootAccess
 import com.androidvip.ddgui.shared.resources.Res
 import com.androidvip.ddgui.shared.resources.conversionFsync
@@ -42,8 +43,13 @@ fun DdExecutionResult.toUiModel(): ExecutionResultUiModel = when (this) {
 
     is DdExecutionResult.InvalidRequest -> ExecutionResultUiModel(
         status = ExecutionUiStatus.Failed,
-        message = ResultUiMessage.InvalidRequest,
-        errorText = message
+        message = when (reason) {
+            DdValidationError.EMPTY_INPUT -> ResultUiMessage.EmptyInput
+            DdValidationError.EMPTY_OUTPUT -> ResultUiMessage.EmptyOutput
+            DdValidationError.NULL_CHARACTER_IN_INPUT -> ResultUiMessage.InvalidInputNullChar
+            DdValidationError.NULL_CHARACTER_IN_OUTPUT -> ResultUiMessage.InvalidOutputNullChar
+            DdValidationError.UNKNOWN -> ResultUiMessage.InvalidRequest
+        }
     )
 }
 

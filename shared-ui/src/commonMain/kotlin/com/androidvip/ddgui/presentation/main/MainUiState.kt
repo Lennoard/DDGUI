@@ -51,6 +51,10 @@ enum class ExecutionUiStatus {
 enum class ResultUiMessage {
     RootDenied,
     ElevationCancelled,
+    EmptyInput,
+    EmptyOutput,
+    InvalidInputNullChar,
+    InvalidOutputNullChar,
     InvalidRequest,
     UnexpectedFailure
 }

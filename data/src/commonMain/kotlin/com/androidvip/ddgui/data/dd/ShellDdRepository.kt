@@ -19,8 +19,15 @@ class ShellDdRepository internal constructor(
 
         val command = try {
             DdCommandBuilder.build(request)
+        } catch (exception: InvalidDdRequestException) {
+            return DdExecutionResult.InvalidRequest(
+                reason = exception.reason,
+                message = exception.message
+            )
         } catch (exception: IllegalArgumentException) {
-            return DdExecutionResult.InvalidRequest(exception.message ?: "Invalid dd request")
+            return DdExecutionResult.InvalidRequest(
+                message = exception.message.orEmpty()
+            )
         }
 
         val result = shell.execute(command, onOutput)

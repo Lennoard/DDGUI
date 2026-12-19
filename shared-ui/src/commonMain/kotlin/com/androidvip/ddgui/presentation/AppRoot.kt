@@ -18,13 +18,19 @@ import com.androidvip.ddgui.presentation.disclaimer.DisclaimerRoute
 import com.androidvip.ddgui.presentation.main.MainRoute
 import com.androidvip.ddgui.presentation.main.PickerTarget
 import com.androidvip.ddgui.presentation.theme.DDGuiTheme
+import com.androidvip.ddgui.shared.resources.Res
+import com.androidvip.ddgui.shared.resources.app_name
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+
+@Composable
+fun ddGuiAppName(): String = stringResource(Res.string.app_name)
 
 @Composable
 fun DDGuiAppRoot(
     onExit: () -> Unit,
-    onNativeFilePick: (suspend (PickerTarget) -> String?)? = null,
+    onNativeFilePick: (suspend (PickerTarget, String) -> String?)? = null,
     exitRequestTrigger: Int = 0,
     disclaimerRepository: DisclaimerRepository = koinInject()
 ) {
