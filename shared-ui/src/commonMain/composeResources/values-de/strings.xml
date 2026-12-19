@@ -10,10 +10,6 @@
     <string name="exit">Beenden</string>
     <string name="next">Weiter</string>
     <string name="disclaimer">Ausschlussklausel</string>
-    <string name="disclaimer_headline">Diese App ist nur für Experten!</string>
-    <string name="disclaimer1">DIESE APP KANN GEFÄHRLICH SEIN. Android VIP oder Mitwirkende des Quellcodes übernehmen keine Haftung für Schäden oder Verlusten, die durch diese Anwendung entstanden sind.</string>
-    <string name="disclaimer2">DD GUI is freie und opensource Software mit der Hoffnung das es für jemanden nützlich ist. Mit der Verwendung dieser Anwendung stehen sie selbst in Verantwortung der Folgen.</string>
-    <string name="disclaimer_accept">Ich weis was ich tue</string>
     <string name="failed">Fehlgeschlagen</string>
     <string name="create">Erstellen</string>
     <string name="root_not_found">Root Zugriff verweigert oder durch SuperUser App verweigert!</string>

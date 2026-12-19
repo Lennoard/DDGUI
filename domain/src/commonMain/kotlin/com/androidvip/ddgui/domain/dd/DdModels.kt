@@ -20,6 +20,14 @@ sealed interface RootAccess {
     data object Denied : RootAccess
 }
 
+enum class DdValidationError {
+    EMPTY_INPUT,
+    EMPTY_OUTPUT,
+    NULL_CHARACTER_IN_INPUT,
+    NULL_CHARACTER_IN_OUTPUT,
+    UNKNOWN
+}
+
 sealed interface DdExecutionResult {
     data class Completed(
         val exitCode: Int,
@@ -29,7 +37,10 @@ sealed interface DdExecutionResult {
 
     data object RootDenied : DdExecutionResult
     data object ElevationCancelled : DdExecutionResult
-    data class InvalidRequest(val message: String) : DdExecutionResult
+    data class InvalidRequest(
+        val reason: DdValidationError = DdValidationError.UNKNOWN,
+        val message: String = ""
+    ) : DdExecutionResult
 }
 
 interface DdRepository {

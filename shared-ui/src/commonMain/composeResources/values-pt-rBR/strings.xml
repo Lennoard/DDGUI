@@ -5,10 +5,10 @@
     <string name="conversions">Conversões</string>
     <string name="create">Criar</string>
     <string name="disclaimer">Aviso legal</string>
-    <string name="disclaimer_accept">Sei o que estou fazendo</string>
-    <string name="disclaimer_headline">Este app é apenas para especialistas!</string>
-    <string name="disclaimer1">ESTE APLICATIVO PODE SER PERIGOSO. Sob nenhuma circunstância, o Android VIP ou qualquer pessoa que contribuiu com o código-fonte deste aplicativo não deverá se responsabilizar por quaisquer danos ou perdas causados por ele.</string>
-    <string name="disclaimer2">DD GUI é um software livre e de código aberto (FOSS) criado na esperança de que seja útil a alguém. Ao optar por usar este aplicativo, você e somente você será responsável pelo que faz com ele.</string>
+    <string name="disclaimer_accept">Entendo os riscos e assumo a responsabilidade pelas operações executadas</string>
+    <string name="disclaimer_headline">Gravações diretas em disco e arquivos são irreversíveis</string>
+    <string name="disclaimer1">O dd grava bytes diretamente no caminho de destino sem proteções do sistema de arquivos. Escolher o destino errado pode sobrescrever dados, corromper partições ou impedir a inicialização do sistema.</string>
+    <string name="disclaimer2">Este software é fornecido no estado em que se encontra, sem garantias ou responsabilidade de qualquer tipo. Verifique sempre a origem, o destino e as opções antes de confirmar qualquer gravação.</string>
     <string name="error_missing_input">Por favor, selecione um arquivo de entrada</string>
     <string name="error_missing_output">Por favor, selecione o arquivo de saída</string>
     <string name="executing">Executando…</string>
@@ -70,4 +70,9 @@
     <string name="elevation_cancelled">A autorização de administrador foi cancelada.</string>
     <string name="use_native_file_picker">Usar seletor de arquivos do sistema</string>
     <string name="use_native_file_picker_note">Usa o diálogo nativo do sistema para arquivos comuns. Desative para usar o navegador interno para dispositivos de bloco como /dev.</string>
+    <string name="select_input_file">Selecionar arquivo de entrada</string>
+    <string name="select_output_file">Selecionar arquivo de saída</string>
+    <string name="error_invalid_input_null_char">O caminho de entrada contém um caractere nulo inválido.</string>
+    <string name="error_invalid_output_null_char">O caminho de saída contém um caractere nulo inválido.</string>
+    <string name="error_invalid_request">A solicitação dd é inválida.</string>
 </resources>

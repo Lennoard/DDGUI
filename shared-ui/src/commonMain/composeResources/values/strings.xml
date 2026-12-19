@@ -11,10 +11,10 @@
     <string name="exit">Exit</string>
     <string name="next">Next</string>
     <string name="disclaimer">Disclaimer</string>
-    <string name="disclaimer_headline">This application is for experts only!</string>
-    <string name="disclaimer1">THIS APPLICATION CAN BE DANGEROUS. Under any circumstances, Android VIP or anyone who contributed to the source code for this application shall have no liability for any damages or losses caused by it.</string>
-    <string name="disclaimer2">DD GUI is free and open source software made in hope that it will be useful to someone. By choosing to use this application, you and only you will be responsible for what you do with it.</string>
-    <string name="disclaimer_accept">I know what I am doing</string>
+    <string name="disclaimer_headline">Raw disk and file writes are irreversible</string>
+    <string name="disclaimer1">dd writes raw bytes directly to the target path without filesystem safeguards. Selecting the wrong destination can overwrite data, corrupt partitions, or render a system unbootable.</string>
+    <string name="disclaimer2">This software is provided as-is, without warranty or liability of any kind. Always verify the source, destination, and options before confirming any write operation.</string>
+    <string name="disclaimer_accept">I understand the risks and accept responsibility for executed operations</string>
     <string name="failed">Failed</string>
     <string name="create">Create</string>
     <string name="root_not_found">Root access not found or denied by superuser app!</string>
@@ -70,4 +70,9 @@
     <string name="elevation_cancelled">Administrator authorization was cancelled.</string>
     <string name="use_native_file_picker">Use system file picker</string>
     <string name="use_native_file_picker_note">Use the desktop system dialog for regular files. Disable to use the built-in browser for block devices such as /dev entries.</string>
+    <string name="select_input_file">Select input file</string>
+    <string name="select_output_file">Select output file</string>
+    <string name="error_invalid_input_null_char">Input path contains an invalid null character.</string>
+    <string name="error_invalid_output_null_char">Output path contains an invalid null character.</string>
+    <string name="error_invalid_request">The dd request is invalid.</string>
 </resources>

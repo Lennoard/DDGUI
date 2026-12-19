@@ -23,6 +23,11 @@ import androidx.compose.ui.unit.dp
 import com.androidvip.ddgui.shared.resources.Res
 import com.androidvip.ddgui.shared.resources.checking_root
 import com.androidvip.ddgui.shared.resources.elevation_cancelled
+import com.androidvip.ddgui.shared.resources.error_invalid_input_null_char
+import com.androidvip.ddgui.shared.resources.error_invalid_output_null_char
+import com.androidvip.ddgui.shared.resources.error_invalid_request
+import com.androidvip.ddgui.shared.resources.error_missing_input
+import com.androidvip.ddgui.shared.resources.error_missing_output
 import com.androidvip.ddgui.shared.resources.executing
 import com.androidvip.ddgui.shared.resources.failed
 import com.androidvip.ddgui.shared.resources.finished
@@ -62,7 +67,15 @@ internal fun ResultPanel(
             val text = when (message) {
                 ResultUiMessage.RootDenied -> stringResource(Res.string.root_not_found)
                 ResultUiMessage.ElevationCancelled -> stringResource(Res.string.elevation_cancelled)
-                ResultUiMessage.InvalidRequest -> stringResource(Res.string.failed)
+                ResultUiMessage.EmptyInput -> stringResource(Res.string.error_missing_input)
+                ResultUiMessage.EmptyOutput -> stringResource(Res.string.error_missing_output)
+                ResultUiMessage.InvalidInputNullChar ->
+                    stringResource(Res.string.error_invalid_input_null_char)
+
+                ResultUiMessage.InvalidOutputNullChar ->
+                    stringResource(Res.string.error_invalid_output_null_char)
+
+                ResultUiMessage.InvalidRequest -> stringResource(Res.string.error_invalid_request)
                 ResultUiMessage.UnexpectedFailure -> stringResource(Res.string.unexpected_error)
             }
             Text(

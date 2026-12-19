@@ -34,6 +34,8 @@ import com.androidvip.ddgui.shared.resources.no
 import com.androidvip.ddgui.shared.resources.ok
 import com.androidvip.ddgui.shared.resources.ppending_operations_warning
 import com.androidvip.ddgui.shared.resources.root_not_found
+import com.androidvip.ddgui.shared.resources.select_input_file
+import com.androidvip.ddgui.shared.resources.select_output_file
 import com.androidvip.ddgui.shared.resources.settings_unavailable
 import com.androidvip.ddgui.shared.resources.yes
 import kotlinx.coroutines.launch
@@ -53,7 +55,7 @@ private val navigationBackStackSaver = listSaver<SnapshotStateList<String>, Stri
 internal fun MainRoute(
     onExit: () -> Unit,
     onDisclaimer: () -> Unit,
-    onNativeFilePick: (suspend (PickerTarget) -> String?)? = null,
+    onNativeFilePick: (suspend (PickerTarget, String) -> String?)? = null,
     exitRequestTrigger: Int = 0,
     mainViewModel: MainViewModel = koinViewModel(),
     filePickerViewModel: FilePickerViewModel = koinViewModel()
@@ -66,6 +68,8 @@ internal fun MainRoute(
     val missingInputMessage = stringResource(Res.string.error_missing_input)
     val missingOutputMessage = stringResource(Res.string.error_missing_output)
     val settingsUnavailableMessage = stringResource(Res.string.settings_unavailable)
+    val selectInputTitle = stringResource(Res.string.select_input_file)
+    val selectOutputTitle = stringResource(Res.string.select_output_file)
     var pendingExitConfirmation by rememberSaveable { mutableStateOf(false) }
     val backStack = rememberSaveable(saver = navigationBackStackSaver) {
         mutableStateListOf(MAIN_DESTINATION)
@@ -158,7 +162,11 @@ internal fun MainRoute(
                                         nativePicker != null
                                     ) {
                                         coroutineScope.launch {
-                                            val selected = nativePicker(event.target)
+                                            val dialogTitle = when (event.target) {
+                                                PickerTarget.Input -> selectInputTitle
+                                                PickerTarget.Output -> selectOutputTitle
+                                            }
+                                            val selected = nativePicker(event.target, dialogTitle)
                                             if (selected != null) {
                                                 mainViewModel.onEvent(MainUiEvent.FileSelected(selected))
                                             } else {
