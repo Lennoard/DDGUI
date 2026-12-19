@@ -20,4 +20,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "DD GUI"
-include(":app", ":domain", ":data")
+include(":app", ":domain", ":data", ":shared-ui")
