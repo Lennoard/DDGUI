@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -189,22 +190,20 @@ private fun ConversionCard(
     modifier: Modifier = Modifier
 ) {
     Card(modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        Column(modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)) {
             Text(
                 text = stringResource(Res.string.conversions),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
             )
             if (twoColumns) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Column(Modifier.weight(1f)) {
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.weight(1f)) {
                         ConversionOption(state, onEvent, DdConversion.NO_TRUNCATE)
                         ConversionOption(state, onEvent, DdConversion.NO_ERROR)
                         ConversionOption(state, onEvent, DdConversion.SYNC)
                     }
-                    Column(Modifier.weight(1f)) {
+                    Column(modifier = Modifier.weight(1f)) {
                         ConversionOption(state, onEvent, DdConversion.FSYNC)
                         ConversionOption(state, onEvent, DdConversion.SWAB)
                     }
@@ -235,7 +234,8 @@ private fun ConversionOption(
         DdConversion.SWAB -> state.swab
     }
     ConversionCheck(
-        text = label,
+        name = conversion.argument,
+        description = label,
         checked = checked,
         onCheckedChange = { onEvent(MainUiEvent.ConversionChanged(conversion, it)) }
     )
@@ -289,7 +289,8 @@ private fun PathCard(
 
 @Composable
 private fun ConversionCheck(
-    text: String,
+    name: String,
+    description: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
@@ -301,11 +302,23 @@ private fun ConversionCheck(
                 role = Role.Checkbox,
                 onValueChange = onCheckedChange
             )
+            .padding(horizontal = 16.dp, vertical = 8.dp)
             .semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(checked = checked, onCheckedChange = null)
-        Text(text = text, modifier = Modifier.weight(1f))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = name,
+                style = MaterialTheme.typography.titleSmall,
+                fontFamily = FontFamily.Monospace
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }

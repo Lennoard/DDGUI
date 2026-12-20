@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.androidvip.ddgui.shared.resources.Res
 import com.androidvip.ddgui.shared.resources.cancel
@@ -128,7 +129,18 @@ private fun ExecutionReviewDetails(review: ExecutionReviewUiModel) {
             Text(stringResource(Res.string.review_no_conversions))
         } else {
             review.conversions.forEach { conversion ->
-                Text(stringResource(conversion.toLabelRes()))
+                Column {
+                    Text(
+                        text = conversion.argument,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontFamily = FontFamily.Monospace
+                    )
+                    Text(
+                        text = stringResource(conversion.toLabelRes()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
