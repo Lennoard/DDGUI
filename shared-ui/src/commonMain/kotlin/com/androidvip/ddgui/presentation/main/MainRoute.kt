@@ -82,7 +82,7 @@ internal fun MainRoute(
         }
     }
 
-    LaunchedEffect(exitRequestTrigger) {
+    LaunchedEffect(exitRequestTrigger, onExit) {
         if (exitRequestTrigger > 0) {
             if (state.executionStatus == ExecutionUiStatus.Running) {
                 pendingExitConfirmation = true
@@ -156,17 +156,16 @@ internal fun MainRoute(
                             when (event) {
                                 is MainUiEvent.OpenPicker -> {
                                     mainViewModel.onEvent(event)
-                                    val nativePicker = onNativeFilePick
                                     if (state.supportsNativeFilePicker &&
                                         state.useNativeFilePicker &&
-                                        nativePicker != null
+                                        onNativeFilePick != null
                                     ) {
                                         coroutineScope.launch {
                                             val dialogTitle = when (event.target) {
                                                 PickerTarget.Input -> selectInputTitle
                                                 PickerTarget.Output -> selectOutputTitle
                                             }
-                                            val selected = nativePicker(event.target, dialogTitle)
+                                            val selected = onNativeFilePick(event.target, dialogTitle)
                                             if (selected != null) {
                                                 mainViewModel.onEvent(MainUiEvent.FileSelected(selected))
                                             } else {
@@ -207,6 +206,32 @@ internal fun MainRoute(
                 }
 
                 FILE_PICKER_DESTINATION -> NavEntry(key) {
+                    val switchToNative: (() -> Unit)? = if (
+                        state.supportsNativeFilePicker &&
+                        onNativeFilePick != null
+                    ) {
+                        {
+                            val target = state.pickerTarget ?: PickerTarget.Input
+                            filePickerViewModel.onEvent(FilePickerEvent.Close)
+                            if (backStack.lastOrNull() == FILE_PICKER_DESTINATION) {
+                                backStack.removeLastOrNull()
+                            }
+                            coroutineScope.launch {
+                                val dialogTitle = when (target) {
+                                    PickerTarget.Input -> selectInputTitle
+                                    PickerTarget.Output -> selectOutputTitle
+                                }
+                                val selected = onNativeFilePick(target, dialogTitle)
+                                if (selected != null) {
+                                    mainViewModel.onEvent(MainUiEvent.FileSelected(selected))
+                                } else {
+                                    mainViewModel.onEvent(MainUiEvent.DismissPicker)
+                                }
+                            }
+                        }
+                    } else {
+                        null
+                    }
                     FilePickerScreen(
                         state = pickerState,
                         effects = filePickerViewModel.effects,
@@ -216,7 +241,8 @@ internal fun MainRoute(
                             filePickerViewModel.onEvent(FilePickerEvent.Close)
                             backStack.removeLastOrNull()
                         },
-                        onDismiss = dismissFilePicker
+                        onDismiss = dismissFilePicker,
+                        onUseNativePicker = switchToNative
                     )
                 }
 

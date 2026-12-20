@@ -37,7 +37,8 @@ fun FilePickerScreen(
     effects: Flow<FilePickerEffect>,
     onEvent: (FilePickerEvent) -> Unit,
     onFileSelect: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onUseNativePicker: (() -> Unit)? = null
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -77,7 +78,8 @@ fun FilePickerScreen(
         state = state,
         snackbarHostState = snackbarHostState,
         onEvent = onEvent,
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
+        onUseNativePicker = onUseNativePicker
     )
 
     state.newEntryType?.let { type ->

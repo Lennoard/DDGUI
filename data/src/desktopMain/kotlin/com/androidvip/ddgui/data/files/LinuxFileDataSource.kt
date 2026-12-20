@@ -1,13 +1,57 @@
 package com.androidvip.ddgui.data.files
 
+import java.io.File
 import java.io.IOException
+import java.nio.file.AccessDeniedException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.attribute.BasicFileAttributes
 
+internal interface PrivilegedFileOps {
+    fun createFile(target: Path): Boolean
+    fun createDirectory(target: Path): Boolean
+}
+
+internal object PkexecFileOps : PrivilegedFileOps {
+    override fun createFile(target: Path): Boolean {
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) return false
+        val pkexec = findExecutable("pkexec") ?: return false
+        val touch = findExecutable("touch") ?: "/usr/bin/touch"
+        return runCommand(listOf(pkexec, touch, "--", target.toAbsolutePath().normalize().toString()))
+    }
+
+    override fun createDirectory(target: Path): Boolean {
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) return false
+        val pkexec = findExecutable("pkexec") ?: return false
+        val mkdir = findExecutable("mkdir") ?: "/usr/bin/mkdir"
+        return runCommand(listOf(pkexec, mkdir, "--", target.toAbsolutePath().normalize().toString()))
+    }
+
+    private fun runCommand(command: List<String>): Boolean = try {
+        ProcessBuilder(command).start().waitFor() == 0
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun findExecutable(name: String): String? {
+        val standardPaths = listOf("/usr/bin/$name", "/bin/$name")
+        standardPaths.firstOrNull { File(it).let { f -> f.isFile && f.canExecute() } }
+            ?.let { return it }
+
+        val pathEnv = System.getenv("PATH").orEmpty()
+        return pathEnv.split(File.pathSeparatorChar)
+            .asSequence()
+            .filter(String::isNotBlank)
+            .map { File(it, name) }
+            .firstOrNull { it.isFile && it.canExecute() }
+            ?.absolutePath
+    }
+}
+
 internal class LinuxFileDataSource(
-    private val sysClassBlockRoot: Path = Path.of("/sys/class/block")
+    private val sysClassBlockRoot: Path = Path.of("/sys/class/block"),
+    private val privilegedOps: PrivilegedFileOps = PkexecFileOps
 ) : RootFileDataSource {
 
     override fun list(path: String): RootFileSourceResult<List<RawFileEntry>> {
@@ -58,12 +102,15 @@ internal class LinuxFileDataSource(
     ): RootFileSourceResult<RawFileEntry> {
         if (!isValidChildName(name)) return RootFileSourceResult.Failure
         val parent = pathOrNull(parentPath) ?: return RootFileSourceResult.Failure
+        val target = parent.resolve(name)
         return try {
-            val created = Files.createFile(parent.resolve(name))
+            val created = Files.createFile(target)
             RootFileSourceResult.Success(created.toRawEntry())
-        } catch (_: IOException) {
-            RootFileSourceResult.Failure
+        } catch (_: AccessDeniedException) {
+            createElevatedFile(target)
         } catch (_: SecurityException) {
+            createElevatedFile(target)
+        } catch (_: IOException) {
             RootFileSourceResult.Failure
         }
     }
@@ -74,12 +121,33 @@ internal class LinuxFileDataSource(
     ): RootFileSourceResult<RawFileEntry> {
         if (!isValidChildName(name)) return RootFileSourceResult.Failure
         val parent = pathOrNull(parentPath) ?: return RootFileSourceResult.Failure
+        val target = parent.resolve(name)
         return try {
-            val created = Files.createDirectory(parent.resolve(name))
+            val created = Files.createDirectory(target)
             RootFileSourceResult.Success(created.toRawEntry())
+        } catch (_: AccessDeniedException) {
+            createElevatedDirectory(target)
+        } catch (_: SecurityException) {
+            createElevatedDirectory(target)
         } catch (_: IOException) {
             RootFileSourceResult.Failure
-        } catch (_: SecurityException) {
+        }
+    }
+
+    private fun createElevatedFile(target: Path): RootFileSourceResult<RawFileEntry> {
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) return RootFileSourceResult.Failure
+        return if (privilegedOps.createFile(target)) {
+            RootFileSourceResult.Success(target.toRawEntry())
+        } else {
+            RootFileSourceResult.Failure
+        }
+    }
+
+    private fun createElevatedDirectory(target: Path): RootFileSourceResult<RawFileEntry> {
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) return RootFileSourceResult.Failure
+        return if (privilegedOps.createDirectory(target)) {
+            RootFileSourceResult.Success(target.toRawEntry())
+        } else {
             RootFileSourceResult.Failure
         }
     }

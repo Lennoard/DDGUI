@@ -68,4 +68,42 @@ class LinuxFileDataSourceTest {
         assertEquals(File("/tmp/custom-config/ddgui"), xdgDir)
         assertEquals(File("/home/tester/.config/ddgui"), fallbackDir)
     }
+
+    @Test
+    fun `given read-only directory when creating file or directory then invokes privileged fallback`() {
+        // Given
+        val root = Files.createTempDirectory("ddgui-linux-readonly")
+        val targetFile = root.resolve("elevated.img")
+        val targetDir = root.resolve("elevated-dir")
+        val invokedFiles = mutableListOf<String>()
+        val invokedDirs = mutableListOf<String>()
+        val fakePrivileged = object : PrivilegedFileOps {
+            override fun createFile(target: java.nio.file.Path): Boolean {
+                invokedFiles.add(target.toString())
+                return true
+            }
+
+            override fun createDirectory(target: java.nio.file.Path): Boolean {
+                invokedDirs.add(target.toString())
+                return false
+            }
+        }
+        try {
+            root.toFile().setWritable(false)
+            val source = LinuxFileDataSource(privilegedOps = fakePrivileged)
+
+            // When
+            val fileResult = source.createFile(root.toString(), "elevated.img")
+            val dirResult = source.createDirectory(root.toString(), "elevated-dir")
+
+            // Then
+            assertTrue(fileResult is RootFileSourceResult.Success)
+            assertEquals(listOf(targetFile.toString()), invokedFiles)
+            assertEquals(RootFileSourceResult.Failure, dirResult)
+            assertEquals(listOf(targetDir.toString()), invokedDirs)
+        } finally {
+            root.toFile().setWritable(true)
+            root.toFile().deleteRecursively()
+        }
+    }
 }
