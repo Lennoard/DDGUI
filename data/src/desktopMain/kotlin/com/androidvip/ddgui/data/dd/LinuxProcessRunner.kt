@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets
 internal interface LinuxProcessRunner {
     suspend fun run(
         command: List<String>,
+        environment: Map<String, String> = emptyMap(),
         onOutput: (String) -> Unit
     ): ShellCommandResult
 
@@ -24,9 +25,14 @@ internal class ProcessBuilderLinuxProcessRunner(
 
     override suspend fun run(
         command: List<String>,
+        environment: Map<String, String>,
         onOutput: (String) -> Unit
     ): ShellCommandResult = withContext(ioDispatcher) {
-        val process = ProcessBuilder(command).start()
+        val process = ProcessBuilder(command).apply {
+            if (environment.isNotEmpty()) {
+                environment().putAll(environment)
+            }
+        }.start()
         try {
             coroutineScope {
                 val stdoutJob = async(ioDispatcher) {

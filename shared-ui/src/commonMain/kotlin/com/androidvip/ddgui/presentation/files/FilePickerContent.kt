@@ -10,6 +10,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -50,8 +53,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,11 +85,15 @@ import com.androidvip.ddgui.shared.resources.ic_file_new
 import com.androidvip.ddgui.shared.resources.ic_folder
 import com.androidvip.ddgui.shared.resources.ic_folder_new
 import com.androidvip.ddgui.shared.resources.ic_home_folder_circle
+import com.androidvip.ddgui.shared.resources.ic_more
+import com.androidvip.ddgui.shared.resources.ic_open_in_new
 import com.androidvip.ddgui.shared.resources.ic_root_folder_circle
 import com.androidvip.ddgui.shared.resources.new_file
 import com.androidvip.ddgui.shared.resources.new_folder
+import com.androidvip.ddgui.shared.resources.options
 import com.androidvip.ddgui.shared.resources.retry
 import com.androidvip.ddgui.shared.resources.root
+import com.androidvip.ddgui.shared.resources.switch_to_native_picker
 import com.androidvip.ddgui.shared.resources.up
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -97,7 +107,8 @@ internal fun FilePickerContent(
     state: FilePickerUiState,
     snackbarHostState: SnackbarHostState,
     onEvent: (FilePickerEvent) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onUseNativePicker: (() -> Unit)? = null
 ) {
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val wideLandscape = windowSizeClass.isWidthAtLeastBreakpoint(
@@ -107,6 +118,9 @@ internal fun FilePickerContent(
     )
     val compactHeight = !windowSizeClass.isHeightAtLeastBreakpoint(
         WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND
+    )
+    val showInlineNativePickerAction = windowSizeClass.isWidthAtLeastBreakpoint(
+        WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND
     )
     val columnsState = rememberLazyListState()
     val previousColumnCount = remember { mutableIntStateOf(state.directoryHistory.size) }
@@ -138,7 +152,9 @@ internal fun FilePickerContent(
             topBar = {
                 FilePickerToolbar(
                     compactHeight = compactHeight,
+                    showInlineNativePickerAction = showInlineNativePickerAction,
                     onBack = onDismiss,
+                    onUseNativePicker = onUseNativePicker,
                     breadcrumbs = {
                         if (!compactHeight) {
                             Row(
@@ -304,7 +320,9 @@ internal fun FilePickerContent(
 @Composable
 private fun FilePickerToolbar(
     compactHeight: Boolean,
+    showInlineNativePickerAction: Boolean,
     onBack: () -> Unit,
+    onUseNativePicker: (() -> Unit)?,
     breadcrumbs: @Composable () -> Unit
 ) {
     Column {
@@ -330,6 +348,13 @@ private fun FilePickerToolbar(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (onUseNativePicker != null) {
+                    NativePickerToolbarAction(
+                        compactHeight = true,
+                        showInline = showInlineNativePickerAction,
+                        onUseNativePicker = onUseNativePicker
+                    )
+                }
             }
         } else {
             TopAppBar(
@@ -342,11 +367,67 @@ private fun FilePickerToolbar(
                         )
                     }
                 },
+                actions = {
+                    if (onUseNativePicker != null) {
+                        NativePickerToolbarAction(
+                            compactHeight = false,
+                            showInline = showInlineNativePickerAction,
+                            onUseNativePicker = onUseNativePicker
+                        )
+                    }
+                },
                 windowInsets = TopAppBarDefaults.windowInsets
             )
         }
         if (!compactHeight) breadcrumbs()
         HorizontalDivider()
+    }
+}
+
+@Composable
+private fun NativePickerToolbarAction(
+    compactHeight: Boolean,
+    showInline: Boolean,
+    onUseNativePicker: () -> Unit
+) {
+    if (showInline) {
+        TextButton(onClick = onUseNativePicker) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_open_in_new),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(Res.string.switch_to_native_picker))
+        }
+    } else {
+        var expanded by remember { mutableStateOf(false) }
+        Box {
+            IconButton(
+                onClick = { expanded = true },
+                modifier = if (compactHeight) Modifier.size(40.dp) else Modifier
+            ) {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_more),
+                    contentDescription = stringResource(Res.string.options)
+                )
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.switch_to_native_picker)) },
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_open_in_new),
+                            contentDescription = null
+                        )
+                    },
+                    onClick = {
+                        expanded = false
+                        onUseNativePicker()
+                    }
+                )
+            }
+        }
     }
 }
 

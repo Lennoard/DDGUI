@@ -5,6 +5,7 @@ import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import java.util.Collections
 import kotlin.coroutines.resume
 
 internal class LibsuRootShellDataSource(
@@ -18,18 +19,22 @@ internal class LibsuRootShellDataSource(
         command: String,
         onOutput: (String) -> Unit
     ): ShellCommandResult = suspendCancellableCoroutine { continuation ->
-        val stdout = outputCallback(onOutput)
-        val stderr = outputCallback(onOutput)
+        val stdoutLines = Collections.synchronizedList(mutableListOf<String>())
+        val stderrLines = Collections.synchronizedList(mutableListOf<String>())
+        val stdout = outputCallback(stdoutLines, onOutput)
+        val stderr = outputCallback(stderrLines, onOutput)
 
         Shell.cmd(command)
             .to(stdout, stderr)
             .submit { shellResult ->
                 if (continuation.isActive) {
+                    val capturedOut = synchronized(stdoutLines) { stdoutLines.toList() }
+                    val capturedErr = synchronized(stderrLines) { stderrLines.toList() }
                     continuation.resume(
                         ShellCommandResult(
                             exitCode = shellResult.code,
-                            stdout = shellResult.out.toList(),
-                            stderr = shellResult.err.toList()
+                            stdout = capturedOut,
+                            stderr = capturedErr
                         )
                     )
                 }
@@ -37,8 +42,9 @@ internal class LibsuRootShellDataSource(
     }
 
     private fun outputCallback(
+        backingList: MutableList<String>,
         onOutput: (String) -> Unit
-    ): CallbackList<String> = object : CallbackList<String>() {
+    ): CallbackList<String> = object : CallbackList<String>(backingList) {
         override fun onAddElement(element: String) {
             onOutput(element)
         }

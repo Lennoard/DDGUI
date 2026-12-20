@@ -31,7 +31,11 @@
     <string name="conversion_no_error">Continue after read errors</string>
     <string name="conversion_sync">Pad blocks with zeros</string>
     <string name="conversionFsync">Physically write data out before finishing</string>
+    <string name="conversion_fdatasync">Physically write output file data before finishing</string>
     <string name="conversionSwab">Swap every pair of input bytes</string>
+    <string name="conversion_sparse">Seek past zero-filled output blocks</string>
+    <string name="conversion_excl">Fail if the output file already exists</string>
+    <string name="conversion_nocreat">Do not create the output file if missing</string>
     <string name="execute">Execute dd operation</string>
     <string name="new_operation">New operation</string>
     <string name="checking_root">Checking root access…</string>
@@ -75,4 +79,46 @@
     <string name="error_invalid_input_null_char">Input path contains an invalid null character.</string>
     <string name="error_invalid_output_null_char">Output path contains an invalid null character.</string>
     <string name="error_invalid_request">The dd request is invalid.</string>
+    <string name="advanced">Advanced</string>
+    <string name="advanced_operands">Advanced operands</string>
+    <string name="dd_impl_gnu">GNU dd</string>
+    <string name="dd_impl_toybox">Toybox dd</string>
+    <string name="dd_impl_busybox">BusyBox dd</string>
+    <string name="dd_impl_unknown">Unknown dd</string>
+    <string name="operand_bs_label">bs (Block size)</string>
+    <string name="operand_ibs_label">ibs (Input block size)</string>
+    <string name="operand_obs_label">obs (Output block size)</string>
+    <string name="operand_overridden_by_bs">Overridden when bs is set</string>
+    <string name="operand_count_label">count (Blocks to copy)</string>
+    <string name="operand_skip_label">skip (Input blocks to skip)</string>
+    <string name="operand_seek_label">seek (Output blocks to skip)</string>
+    <string name="operand_bs_hint">Positive integer with optional suffix: %1$s</string>
+    <string name="operand_non_negative_hint">Non-negative integer</string>
+    <string name="input_flags">Input flags (iflag)</string>
+    <string name="output_flags">Output flags (oflag)</string>
+    <string name="iflag_direct">Use direct I/O for data (bypass cache)</string>
+    <string name="iflag_count_bytes">Treat count=N as a byte count</string>
+    <string name="iflag_skip_bytes">Treat skip=N as a byte count</string>
+    <string name="iflag_fullblock">Accumulate full blocks of input</string>
+    <string name="oflag_direct">Use direct I/O for data (bypass cache)</string>
+    <string name="oflag_append">Append to output instead of overwriting from start</string>
+    <string name="oflag_seek_bytes">Treat seek=N as a byte count</string>
+    <string name="oflag_dsync">Use synchronized I/O for data</string>
+    <string name="oflag_sync">Use synchronized I/O for data and metadata</string>
+    <string name="error_invalid_block_size">Enter a positive integer with an optional supported suffix.</string>
+    <string name="error_unsupported_block_size_suffix">Unsupported suffix for %1$s. Allowed: %2$s</string>
+    <string name="error_invalid_count">count must be a non-negative integer.</string>
+    <string name="error_invalid_skip">skip must be a non-negative integer.</string>
+    <string name="error_invalid_seek">seek must be a non-negative integer.</string>
+    <string name="error_unsupported_operand">This operand is not supported by the detected dd implementation.</string>
+    <string name="error_unsupported_conversion">Selected conversion is not supported by the detected dd implementation.</string>
+    <string name="error_unsupported_input_flag">Selected input flag is not supported by the detected dd implementation.</string>
+    <string name="error_unsupported_output_flag">Selected output flag is not supported by the detected dd implementation.</string>
+    <string name="review_operands">Operands</string>
+    <string name="review_input_flags">Input flags (iflag)</string>
+    <string name="review_output_flags">Output flags (oflag)</string>
+    <string name="switch_to_native_picker">System picker</string>
+    <string name="allow_unverified_bs_suffix">Allow suffix anyway</string>
+    <string name="allow_unverified_bs_suffix_note">Bypass suffix verification for this value. dd may still reject it.</string>
+    <string name="review_unverified_bs_suffix_note">Block-size suffix was not verified for the detected dd implementation.</string>
 </resources>

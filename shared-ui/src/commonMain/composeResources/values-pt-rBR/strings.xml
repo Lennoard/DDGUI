@@ -31,7 +31,11 @@
     <string name="conversion_no_error">Continuar depois de erros de leitura</string>
     <string name="conversion_sync">Preencher blocos com zeros</string>
     <string name="conversionFsync">Gravar fisicamente os dados antes de finalizar</string>
+    <string name="conversion_fdatasync">Gravar fisicamente os dados de saída antes de finalizar</string>
     <string name="conversionSwab">Trocar todo par de bytes de entrada</string>
+    <string name="conversion_sparse">Pular blocos de saída preenchidos com zeros</string>
+    <string name="conversion_excl">Falhar se o arquivo de saída já existir</string>
+    <string name="conversion_nocreat">Não criar o arquivo de saída se ele não existir</string>
     <string name="execute">Executar operação dd</string>
     <string name="new_operation">Nova operação</string>
     <string name="checking_root">Verificando acesso root…</string>
@@ -75,4 +79,46 @@
     <string name="error_invalid_input_null_char">O caminho de entrada contém um caractere nulo inválido.</string>
     <string name="error_invalid_output_null_char">O caminho de saída contém um caractere nulo inválido.</string>
     <string name="error_invalid_request">A solicitação dd é inválida.</string>
+    <string name="advanced">Avançado</string>
+    <string name="advanced_operands">Operandos avançados</string>
+    <string name="dd_impl_gnu">GNU dd</string>
+    <string name="dd_impl_toybox">Toybox dd</string>
+    <string name="dd_impl_busybox">BusyBox dd</string>
+    <string name="dd_impl_unknown">dd desconhecido</string>
+    <string name="operand_bs_label">bs (Tamanho do bloco)</string>
+    <string name="operand_ibs_label">ibs (Tamanho do bloco de entrada)</string>
+    <string name="operand_obs_label">obs (Tamanho do bloco de saída)</string>
+    <string name="operand_overridden_by_bs">Substituído quando bs está definido</string>
+    <string name="operand_count_label">count (Blocos a copiar)</string>
+    <string name="operand_skip_label">skip (Pular blocos na entrada)</string>
+    <string name="operand_seek_label">seek (Pular blocos na saída)</string>
+    <string name="operand_bs_hint">Inteiro positivo com sufixo opcional: %1$s</string>
+    <string name="operand_non_negative_hint">Inteiro não negativo</string>
+    <string name="input_flags">Flags de entrada (iflag)</string>
+    <string name="output_flags">Flags de saída (oflag)</string>
+    <string name="iflag_direct">Usar E/S direta para dados (ignorar cache)</string>
+    <string name="iflag_count_bytes">Tratar count=N como contagem em bytes</string>
+    <string name="iflag_skip_bytes">Tratar skip=N como contagem em bytes</string>
+    <string name="iflag_fullblock">Acumular blocos completos de entrada</string>
+    <string name="oflag_direct">Usar E/S direta para dados (ignorar cache)</string>
+    <string name="oflag_append">Anexar à saída em vez de sobrescrever do início</string>
+    <string name="oflag_seek_bytes">Tratar seek=N como contagem em bytes</string>
+    <string name="oflag_dsync">Usar E/S sincronizada para dados</string>
+    <string name="oflag_sync">Usar E/S sincronizada para dados e metadados</string>
+    <string name="error_invalid_block_size">Informe um inteiro positivo com um sufixo suportado opcional.</string>
+    <string name="error_unsupported_block_size_suffix">Sufixo não suportado pelo %1$s. Permitidos: %2$s</string>
+    <string name="error_invalid_count">count deve ser um inteiro não negativo.</string>
+    <string name="error_invalid_skip">skip deve ser um inteiro não negativo.</string>
+    <string name="error_invalid_seek">seek deve ser um inteiro não negativo.</string>
+    <string name="error_unsupported_operand">Este operando não é suportado pela implementação de dd detectada.</string>
+    <string name="error_unsupported_conversion">A conversão selecionada não é suportada pela implementação de dd detectada.</string>
+    <string name="error_unsupported_input_flag">A flag de entrada selecionada não é suportada pela implementação de dd detectada.</string>
+    <string name="error_unsupported_output_flag">A flag de saída selecionada não é suportada pela implementação de dd detectada.</string>
+    <string name="review_operands">Operandos</string>
+    <string name="review_input_flags">Flags de entrada (iflag)</string>
+    <string name="review_output_flags">Flags de saída (oflag)</string>
+    <string name="switch_to_native_picker">Seletor do sistema</string>
+    <string name="allow_unverified_bs_suffix">Permitir sufixo mesmo assim</string>
+    <string name="allow_unverified_bs_suffix_note">Ignora a verificação de sufixo para este valor. O dd ainda pode rejeitá-lo.</string>
+    <string name="review_unverified_bs_suffix_note">O sufixo do tamanho de bloco não foi verificado para o dd detectado.</string>
 </resources>

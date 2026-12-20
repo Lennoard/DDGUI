@@ -23,7 +23,8 @@ The app cannot guarantee that a selected path is accessible on every device or d
 - Copy data between selected files and explicitly selected block-device paths, including image backup and write workflows, subject to platform access restrictions.
 - Choose input and output paths using the built-in file picker (root-aware on Android; reads `/sys/class/block` sizes on Linux) to browse directories and create files or folders.
 - On Linux, toggle between the native system file picker (for regular files) and the built-in browser (for block devices such as `/dev/*`) in Settings.
-- Select `dd` conversions: `notrunc`, `noerror`, `sync`, `fsync`, and `swab`.
+- Select `dd` conversions (such as `notrunc`, `noerror`, `sync`, `fsync`, `fdatasync`, `swab`, `sparse`, `excl`, and `nocreat`), filtered to those supported by the detected `dd` implementation.
+- Switch to **Advanced** mode to configure typed `bs`, `ibs`, `obs`, `count`, `skip`, `seek`, and supported `iflag` / `oflag` options with live validation against the detected `dd` implementation (GNU, Toybox, BusyBox, or conservative fallback) and its supported block-size suffixes.
 - Review the exact source, destination, and selected conversions before every write. Settings can disable repeat warning dialogs, but an on-screen review and separate final confirmation are always required.
 - Select a special or unrecognized filesystem entry (such as a block device) only after an explicit warning. This does not test whether the OS permits access.
 - Adaptive Compose Multiplatform layouts across phones, tablets, and resizable desktop windows.

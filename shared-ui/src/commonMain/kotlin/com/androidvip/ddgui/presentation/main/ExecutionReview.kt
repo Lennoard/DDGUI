@@ -15,6 +15,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,8 +32,12 @@ import com.androidvip.ddgui.shared.resources.destructive_review_title
 import com.androidvip.ddgui.shared.resources.destructive_review_warning
 import com.androidvip.ddgui.shared.resources.review_conversions
 import com.androidvip.ddgui.shared.resources.review_destination
+import com.androidvip.ddgui.shared.resources.review_input_flags
 import com.androidvip.ddgui.shared.resources.review_no_conversions
+import com.androidvip.ddgui.shared.resources.review_operands
+import com.androidvip.ddgui.shared.resources.review_output_flags
 import com.androidvip.ddgui.shared.resources.review_source
+import com.androidvip.ddgui.shared.resources.review_unverified_bs_suffix_note
 import com.androidvip.ddgui.shared.resources.show_write_warning
 import org.jetbrains.compose.resources.stringResource
 
@@ -121,6 +126,41 @@ private fun ExecutionReviewDetails(review: ExecutionReviewUiModel) {
         )
         ReviewPath(stringResource(Res.string.review_source), review.inputPath)
         ReviewPath(stringResource(Res.string.review_destination), review.outputPath)
+
+        HorizontalDivider(modifier = Modifier.fillMaxWidth())
+
+        val operands = buildList {
+            review.blockSize?.let { add("bs=$it") }
+            review.inputBlockSize?.let { add("ibs=$it") }
+            review.outputBlockSize?.let { add("obs=$it") }
+            review.count?.let { add("count=$it") }
+            review.skip?.let { add("skip=$it") }
+            review.seek?.let { add("seek=$it") }
+        }
+        val hasBlockSizeOperand = review.blockSize != null ||
+            review.inputBlockSize != null ||
+            review.outputBlockSize != null
+        if (operands.isNotEmpty()) {
+            Text(
+                text = stringResource(Res.string.review_operands),
+                style = MaterialTheme.typography.titleSmall
+            )
+            SelectionContainer {
+                Text(
+                    text = operands.joinToString("  "),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = FontFamily.Monospace
+                )
+            }
+            if (review.allowUnverifiedBlockSizeSuffix && hasBlockSizeOperand) {
+                Text(
+                    text = stringResource(Res.string.review_unverified_bs_suffix_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+
         Text(
             text = stringResource(Res.string.review_conversions),
             style = MaterialTheme.typography.titleSmall
@@ -128,19 +168,39 @@ private fun ExecutionReviewDetails(review: ExecutionReviewUiModel) {
         if (review.conversions.isEmpty()) {
             Text(stringResource(Res.string.review_no_conversions))
         } else {
-            review.conversions.forEach { conversion ->
-                Column {
-                    Text(
-                        text = conversion.argument,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontFamily = FontFamily.Monospace
-                    )
-                    Text(
-                        text = stringResource(conversion.toLabelRes()),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+            SelectionContainer {
+                Text(
+                    text = review.conversions.joinToString(", ") { it.argument },
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = FontFamily.Monospace
+                )
+            }
+        }
+
+        if (review.inputFlags.isNotEmpty()) {
+            Text(
+                text = stringResource(Res.string.review_input_flags),
+                style = MaterialTheme.typography.titleSmall
+            )
+            SelectionContainer {
+                Text(
+                    text = review.inputFlags.joinToString(", ") { it.argument },
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = FontFamily.Monospace
+                )
+            }
+        }
+        if (review.outputFlags.isNotEmpty()) {
+            Text(
+                text = stringResource(Res.string.review_output_flags),
+                style = MaterialTheme.typography.titleSmall
+            )
+            SelectionContainer {
+                Text(
+                    text = review.outputFlags.joinToString(", ") { it.argument },
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontFamily = FontFamily.Monospace
+                )
             }
         }
     }
