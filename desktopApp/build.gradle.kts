@@ -32,19 +32,23 @@ compose.desktop {
         mainClass = "com.androidvip.ddgui.desktop.MainKt"
 
         nativeDistributions {
+            modules("jdk.unsupported")
             targetFormats(
                 TargetFormat.Deb,
                 TargetFormat.Rpm,
                 TargetFormat.AppImage
             )
             packageName = "dd-gui"
-            packageVersion = "2.1.0"
+            packageVersion = "2.1.1"
             description = "Graphical interface for running the dd command"
             vendor = "Android VIP"
             licenseFile.set(rootProject.file("LICENSE.md"))
 
             linux {
                 menuGroup = "Utility"
+                appCategory = "Utility"
+                debMaintainer = "lennoardrai@gmail.com"
+                rpmLicenseType = "MIT"
                 iconFile.set(project.file("src/main/resources/icon.png"))
             }
         }
