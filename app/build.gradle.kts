@@ -11,8 +11,8 @@ android {
         applicationId = "com.androidvip.ddgui"
         minSdk = 24
         targetSdk = 37
-        versionCode = 6
-        versionName = "2.0.0"
+        versionCode = 7
+        versionName = "2.1.0"
         androidResources {
             localeFilters.addAll(listOf("en", "de", "pt-rBR"))
         }
@@ -31,6 +31,7 @@ android {
         release {
             isShrinkResources = true
             isMinifyEnabled = true
+            isCrunchPngs = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

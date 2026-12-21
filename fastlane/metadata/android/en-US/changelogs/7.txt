@@ -1,0 +1,3 @@
+- Added Basic/Advanced mode with typed bs, ibs, obs, count, skip, and seek operands plus live validation.
+- Added runtime dd capability detection with dry-run option verification and capability-filtered conv, iflag, and oflag options.
+- Added an opt-in "Allow suffix anyway" override for unverified block-size suffixes.

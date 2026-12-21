@@ -4,8 +4,9 @@
 <ul>
 <li>Copy data between selected files and root-visible block devices.</li>
 <li>Browse root-visible directories and create files or folders.</li>
-<li>Choose input and output paths and select the supported <code>dd</code> conversions: <code>notrunc</code>, <code>noerror</code>, <code>sync</code>, <code>fsync</code>, and <code>swab</code>.</li>
-<li>Review the source, destination, and conversions before writing, followed by a separate final confirmation.</li>
+<li>Select supported <code>dd</code> conversions (such as <code>notrunc</code>, <code>noerror</code>, <code>sync</code>, <code>fsync</code>, and <code>nocreat</code>), automatically verified against the device's <code>dd</code> implementation.</li>
+<li>Switch to Advanced mode to configure typed <code>bs</code>, <code>ibs</code>, <code>obs</code>, <code>count</code>, <code>skip</code>, <code>seek</code>, <code>iflag</code>, and <code>oflag</code> options with live validation.</li>
+<li>Review the source, destination, operands, flags, and conversions before writing, followed by a separate final confirmation.</li>
 <li>Select a special or unrecognized entry, such as a possible boot or recovery block device, after an explicit warning.</li>
 </ul>
 

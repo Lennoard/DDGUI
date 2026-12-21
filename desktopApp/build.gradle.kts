@@ -38,7 +38,7 @@ compose.desktop {
                 TargetFormat.AppImage
             )
             packageName = "dd-gui"
-            packageVersion = "2.0.0"
+            packageVersion = "2.1.0"
             description = "Graphical interface for running the dd command"
             vendor = "Android VIP"
             licenseFile.set(rootProject.file("LICENSE.md"))
